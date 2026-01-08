@@ -7,7 +7,15 @@ export default function Main(){
 
     const[ingredients, setIngredients] = useState([])
 
-    const [recipeShown, setReciepeShown] = React.useState(false)
+    const [recipeShown, setReciepeShown] = React.useState("")
+
+    const recipeSection = React.useRef(null)
+    
+    React.useEffect(() => {
+        if (recipeShown !== "" && recipeSection.current !== null) {
+            recipeSection.current.scrollIntoView({behavior: "smooth"})
+        }
+    }, [recipeShown])
 
     function getReciepe(){
         setReciepeShown(prevShowm => ! prevShowm)
@@ -18,6 +26,8 @@ export default function Main(){
         const newIngredient = formData.get("ingredient")
         setIngredients(prevIngredients => [...prevIngredients, newIngredient])
     }
+
+    
 
     return(
         <main>
@@ -30,7 +40,7 @@ export default function Main(){
                 />
                 <button>Add ingredient</button>
             </form>
-            { ingredients.length>0 && <IngredientsList ingredients = {ingredients} getReciepe = {getReciepe} />}
+            { ingredients.length>0 && <IngredientsList recipeSection={recipeSection} ingredients = {ingredients} getReciepe = {getReciepe} />}
             {recipeShown ? <ClaudeReciepe /> : null}
         </main>
     )
