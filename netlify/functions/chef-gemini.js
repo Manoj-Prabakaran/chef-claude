@@ -17,7 +17,7 @@ export const handler = async (event) => {
 
     const prompt = `${SYSTEM_PROMPT}
 I have ${ingredientsString}. Please give me a recipe you'd recommend I make!`
-    const apiUrl = `https://generativelanguage.googleapis.com/v1beta2/models/gemini-3.5-flash:generate?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`
 
     const apiResponse = await fetch(apiUrl, {
       method: "POST",
@@ -25,7 +25,15 @@ I have ${ingredientsString}. Please give me a recipe you'd recommend I make!`
         "Content-Type": "application/json",
       },
       body: JSON.stringify({
-        prompt: { text: prompt },
+        contents: [
+            {
+            parts: [
+                {
+                text: prompt
+                }
+            ]
+            }
+        ],
       }),
     })
 

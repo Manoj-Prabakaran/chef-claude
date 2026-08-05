@@ -4,7 +4,7 @@ You are an assistant that receives a list of ingredients that a user has and sug
 
 
 export async function getRecipeFromChefGemini(ingredientsArr) {
-    const response = await fetch("/.netlify/functions/chef-gemini", {
+    const response = await fetch(apiUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ingredients: ingredientsArr }),
