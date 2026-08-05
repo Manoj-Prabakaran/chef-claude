@@ -24,16 +24,19 @@ export default function Main(){
         setRecie(receipeMarkDowm)
     }
 
-    function addIngredients(formData) {
-        
+    function addIngredients(event) {
+        event.preventDefault()
+        const formData = new FormData(event.currentTarget)
         const newIngredient = formData.get("ingredient")
+        if (!newIngredient) return
         setIngredients(prevIngredients => [...prevIngredients, newIngredient])
+        event.currentTarget.reset()
     }
 
     
     return(
         <main>
-            <form action={addIngredients}className="add-ingredient-form">
+            <form onSubmit={addIngredients} className="add-ingredient-form">
                 <input 
                     type="text"
                     placeholder="e.g. oregano"
