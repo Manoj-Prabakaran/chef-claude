@@ -1,24 +1,27 @@
-import React, {useState} from "react"
+import React, {useState, useEffect, useRef} from "react"
 
 import IngredientsList from "./IngredientsList"
 import ClaudeReciepe from "./ClaudeReciepe"
+import { getRecipeFromChefGemini } from "../ai"
+
 
 export default function Main(){
-
+    
     const[ingredients, setIngredients] = useState([])
 
-    const [recipeShown, setReciepeShown] = React.useState("")
+    const [recipe, setRecie] = useState("")
 
-    const recipeSection = React.useRef(null)
+    const recipeSection = useRef(null)
     
-    React.useEffect(() => {
-        if (recipeShown !== "" && recipeSection.current !== null) {
+    useEffect(() => {
+        if (recipe !== "" && recipeSection.current !== null) {
             recipeSection.current.scrollIntoView({behavior: "smooth"})
         }
-    }, [recipeShown])
+    }, [recipe])
 
-    function getReciepe(){
-        setReciepeShown(prevShowm => ! prevShowm)
+    async function getReciepe(){
+        const receipeMarkDowm = await getRecipeFromChefGemini(ingredients)
+        setRecie(receipeMarkDowm)
     }
 
     function addIngredients(formData) {
@@ -28,7 +31,6 @@ export default function Main(){
     }
 
     
-
     return(
         <main>
             <form action={addIngredients}className="add-ingredient-form">
@@ -41,7 +43,7 @@ export default function Main(){
                 <button>Add ingredient</button>
             </form>
             { ingredients.length>0 && <IngredientsList recipeSection={recipeSection} ingredients = {ingredients} getReciepe = {getReciepe} />}
-            {recipeShown ? <ClaudeReciepe /> : null}
+            {recipe ? <ClaudeReciepe recipe={recipe} /> : null}
         </main>
     )
 }
