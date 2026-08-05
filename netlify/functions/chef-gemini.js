@@ -1,5 +1,3 @@
-import { GoogleGenAI } from "@google/genai";
-
 const SYSTEM_PROMPT = `
 You are an assistant that receives a list of ingredients that a user has and suggests a recipe they could make with some or all of those ingredients. You don't need to use every ingredient they mention in your recipe. The recipe can include additional ingredients they didn't mention, but try not to include too many extra ingredients. Format your response in markdown to make it easier to render to a web page.
 `;
@@ -17,19 +15,35 @@ export const handler = async (event) => {
     const ingredients = Array.isArray(body.ingredients) ? body.ingredients : []
     const ingredientsString = ingredients.join(", ")
 
-    const ai = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
+    const prompt = `${SYSTEM_PROMPT}
+I have ${ingredientsString}. Please give me a recipe you'd recommend I make!`
+    const apiUrl = `https://generativelanguage.googleapis.com/v1beta2/models/gemini-3.5-flash:generate?key=${encodeURIComponent(process.env.GEMINI_API_KEY)}`
+
+    const apiResponse = await fetch(apiUrl, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        prompt: { text: prompt },
+      }),
     })
 
-    const msg = await ai.models.generateContent({
-      model: "gemini-3.5-flash",
-      contents: `${SYSTEM_PROMPT}
-I have ${ingredientsString}. Please give me a recipe you'd recommend I make!`,
-    })
+    if (!apiResponse.ok) {
+      const bodyText = await apiResponse.text()
+      console.error("Chef Gemini API error", apiResponse.status, bodyText)
+      return {
+        statusCode: 500,
+        body: JSON.stringify({ error: `Gemini API error: ${apiResponse.status}` }),
+      }
+    }
+
+    const data = await apiResponse.json()
+    const recipe = data?.candidates?.[0]?.output || data?.output || ""
 
     return {
       statusCode: 200,
-      body: JSON.stringify({ recipe: msg.text }),
+      body: JSON.stringify({ recipe }),
     }
   } catch (error) {
     console.error("chef-gemini error:", error)
